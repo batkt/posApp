@@ -383,7 +383,7 @@ class VisualReceiptRenderer {
                   QrImageView(
                     data: qrData,
                     version: QrVersions.auto,
-                    size: 280,
+                    size: 160,
                     backgroundColor: Colors.white,
                     padding: EdgeInsets.zero,
                     eyeStyle: const QrEyeStyle(

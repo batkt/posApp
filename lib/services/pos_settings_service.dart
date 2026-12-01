@@ -222,6 +222,7 @@ class PosSettingsService {
           return PosWebTaxContext(
             borluulaltNUAT: m['borluulaltNUAT'] == true,
             eBarimtShine: m['eBarimtShine'] == true,
+            nuatTulukhEsekh: m['nuatTulukhEsekh'] == true,
             isModalOpenTulbur: true,
             baraaNUATModalOpen: m['borluulaltNUAT'] == true,
             baraaUneOorchlokh: m['baraaUneOorchlokh'] == true,
@@ -252,6 +253,7 @@ class PosSettingsService {
     // instead of trusting the stored flag, so a stale `borluulaltNUAT: true` left
     // over from before POS API 3.0 was turned off can't strip VAT from totals.
     final borl = shine && merged['borluulaltNUAT'] == true;
+    final nuatTulukh = merged['nuatTulukhEsekh'] == true;
 
     final baraaUneOorchlokh = branchTok?['baraa'] is Map &&
         (branchTok!['baraa'] as Map)['baraaHudaldahUne'] == true;
@@ -263,6 +265,7 @@ class PosSettingsService {
           jsonEncode({
             'borluulaltNUAT': borl,
             'eBarimtShine': shine,
+            'nuatTulukhEsekh': nuatTulukh,
             'baraaUneOorchlokh': baraaUneOorchlokh,
           }),
         );
@@ -272,6 +275,7 @@ class PosSettingsService {
     return PosWebTaxContext(
       borluulaltNUAT: borl,
       eBarimtShine: shine,
+      nuatTulukhEsekh: nuatTulukh,
       isModalOpenTulbur: true,
       // Вэбийн `useState(borluulaltNUAT)`-тай ижил: НӨАТ анхнаасаа
       // АСААЛТТАЙ, кассчин өөрөө унтраавал л дүнгээс хасагдана.

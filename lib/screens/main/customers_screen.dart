@@ -228,24 +228,30 @@ class _CustomersScreenState extends State<CustomersScreen> {
   }
 
   Future<void> _openCustomerRegisterSheet(BuildContext context) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      constraints: BoxConstraints(
-        maxWidth: MediaQuery.sizeOf(context).width,
-        maxHeight: MediaQuery.sizeOf(context).height * 0.92,
-      ),
-      builder: (ctx) {
-        final mq = MediaQuery.of(ctx);
-        return Padding(
-          padding: EdgeInsets.only(bottom: mq.viewInsets.bottom),
-          child: const _CustomerRegisterSheet(),
-        );
-      },
-    );
+    await showCustomerRegisterSheet(context);
   }
+}
+
+/// Opens the customer registration modal (`POST /khariltsagchBurtgeye`) and
+/// returns `true` when a new customer is saved.
+Future<bool?> showCustomerRegisterSheet(BuildContext context) {
+  return showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    constraints: BoxConstraints(
+      maxWidth: MediaQuery.sizeOf(context).width,
+      maxHeight: MediaQuery.sizeOf(context).height * 0.92,
+    ),
+    builder: (ctx) {
+      final mq = MediaQuery.of(ctx);
+      return Padding(
+        padding: EdgeInsets.only(bottom: mq.viewInsets.bottom),
+        child: const _CustomerRegisterSheet(),
+      );
+    },
+  );
 }
 
 /// Харилцагч бүртгэх · `POST /khariltsagchBurtgeye` (modal body).
@@ -337,7 +343,7 @@ class _CustomerRegisterSheetState extends State<_CustomerRegisterSheet> {
       showAppSnackBar(context, 'Амжилттай бүртгэгдлээ',
           variant: AppSnackVariant.success);
       if (context.mounted && Navigator.of(context).canPop()) {
-        Navigator.of(context).pop();
+        Navigator.of(context).pop(true);
       }
     } else {
       showAppSnackBar(context, msg, variant: AppSnackVariant.error);

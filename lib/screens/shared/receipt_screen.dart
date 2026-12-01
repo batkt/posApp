@@ -164,6 +164,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
   static double _tf(double size) => size * _thermalFontScale;
 
   PosWebTaxContext _taxContext = PosWebTaxContext.paymentDefault;
+  String _merchantOrgName = '';
   String _merchantSalbarName = '';
 
   @override
@@ -178,11 +179,30 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
     final session = auth.posSession;
     if (session != null) {
       final salbaruud = await posSettingsService.fetchSalbaruud(session.baiguullagiinId);
+      String orgNameOverride = '';
       String salbarName = '';
       for (final s in salbaruud) {
         if (s['_id']?.toString() == session.salbariinId) {
-          final raw = s['ner'] ?? s['name'] ?? s['salbariinNer'] ?? s['boginoNer'] ?? s['hayag'];
-          salbarName = (raw ?? '').toString().trim();
+          final tok = s['tokhirgoo'] is Map
+              ? Map<String, dynamic>.from(s['tokhirgoo'] as Map)
+              : null;
+          final customOrg =
+              (tok?['barimtBaiguullagiinNer'] ?? '').toString().trim();
+          final customSalbar =
+              (tok?['barimtSalbariinNer'] ?? '').toString().trim();
+          if (customOrg.isNotEmpty) {
+            orgNameOverride = customOrg;
+          }
+          if (customSalbar.isNotEmpty) {
+            salbarName = customSalbar;
+          } else {
+            final raw = s['ner'] ??
+                s['name'] ??
+                s['salbariinNer'] ??
+                s['boginoNer'] ??
+                s['hayag'];
+            salbarName = (raw ?? '').toString().trim();
+          }
           break;
         }
       }
@@ -193,6 +213,9 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
       if (mounted) {
         setState(() {
           _taxContext = ctx;
+          if (orgNameOverride.isNotEmpty) {
+            _merchantOrgName = orgNameOverride;
+          }
           if (salbarName.isNotEmpty) {
             _merchantSalbarName = salbarName;
           }
@@ -534,9 +557,11 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
     // [_companyNameFromEbarimt] (`customerName`/`buyerName` г.м — ХУДАЛДАН
     // АВАГЧИЙН нэр) давуу эрхтэй байсан тул ААН-д зарсан баримт дээр
     // дэлгүүрийн нэрний оронд худалдан авагчийн нэр гарч байв.
-    final orgName = auth.merchantDisplayName.trim().isNotEmpty
-        ? auth.merchantDisplayName.trim()
-        : ebarimtCompanyNer.trim();
+    final orgName = _merchantOrgName.isNotEmpty
+        ? _merchantOrgName
+        : (auth.merchantDisplayName.trim().isNotEmpty
+            ? auth.merchantDisplayName.trim()
+            : ebarimtCompanyNer.trim());
     final salbarName = (_merchantSalbarName.isNotEmpty
             ? _merchantSalbarName
             : auth.activeSalbariinLabel)
@@ -545,8 +570,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
     final canPosEbarimt = auth.canSubmitPosSales &&
         widget.guilgeeniiMongoId != null &&
         widget.guilgeeniiMongoId!.isNotEmpty;
-    final enableTax =
-        (_taxContext.eBarimtShine || _taxContext.borluulaltNUAT) && !_vatExcluded;
+    final enableTax = _taxContext.tatvarSalgakhEsekh && !_vatExcluded;
     final receiptLines = _lines;
     final cartTax = _cartTaxApprox(receiptLines,
         enableVat: enableTax && (e != null || canPosEbarimt));
@@ -630,19 +654,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
           overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 2),
-        Text(
-          MongolianDateFormatter.formatReceiptNumericDateTime(DateTime.now()),
-          textAlign: TextAlign.start,
-          style: textTheme.bodySmall?.copyWith(
-            color: Colors.black,
-            fontSize: _tf(13),
-            fontFeatures: const [
-              ui.FontFeature.tabularFigures(),
-            ],
-          ),
-        ),
-        if (e != null && ebarimtDate.isNotEmpty) ...[
-          const SizedBox(height: 2),
+        if (e != null && ebarimtDate.isNotEmpty)
           Text(
             'Огноо: $ebarimtDate',
             textAlign: TextAlign.start,
@@ -654,8 +666,19 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
                 ui.FontFeature.tabularFigures(),
               ],
             ),
+          )
+        else
+          Text(
+            MongolianDateFormatter.formatReceiptNumericDateTime(DateTime.now()),
+            textAlign: TextAlign.start,
+            style: textTheme.bodySmall?.copyWith(
+              color: Colors.black,
+              fontSize: _tf(13),
+              fontFeatures: const [
+                ui.FontFeature.tabularFigures(),
+              ],
+            ),
           ),
-        ],
         if (e != null && _taxContext.eBarimtShine && ebarimtBillId.isNotEmpty) ...[
           const SizedBox(height: 2),
           Text(
@@ -964,7 +987,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
                 QrImageView(
                   data: qrData,
                   version: QrVersions.auto,
-                  size: 280,
+                  size: 160,
                   backgroundColor: Colors.white,
                   padding: EdgeInsets.zero,
                   eyeStyle: const QrEyeStyle(
@@ -1003,16 +1026,18 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
 
   Map<String, dynamic> _buildCompleteBarimtData() {
     final auth = context.read<AuthModel>();
-    final mName = _merchantSalbarName.isNotEmpty
+    final orgName = _merchantOrgName.isNotEmpty
+        ? _merchantOrgName
+        : auth.merchantDisplayName;
+    final salbarName = _merchantSalbarName.isNotEmpty
         ? _merchantSalbarName
-        : (auth.activeSalbariinLabel.isNotEmpty
-            ? auth.activeSalbariinLabel
-            : auth.merchantDisplayName);
+        : auth.activeSalbariinLabel;
     final Map<String, dynamic> map = {
       'orderNumber': widget.orderNumber,
       'totalAmount': widget.total,
       'paymentMethod': widget.paymentMethod,
-      'baiguullagiinNer': mName,
+      'baiguullagiinNer': orgName,
+      if (salbarName.isNotEmpty) 'salbarNer': salbarName,
       'eBarimtShine': _taxContext.eBarimtShine && !_vatExcluded,
       'items': widget.items
           .map((i) => {
@@ -1028,6 +1053,12 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
     };
     if (_ebarimt != null) {
       map.addAll(_ebarimt!);
+    }
+    if (_merchantOrgName.isNotEmpty) {
+      map['baiguullagiinNer'] = _merchantOrgName;
+    }
+    if (_merchantSalbarName.isNotEmpty) {
+      map['salbarNer'] = _merchantSalbarName;
     }
     return map;
   }

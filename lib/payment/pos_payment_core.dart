@@ -5,6 +5,7 @@ class PosWebTaxContext {
   const PosWebTaxContext({
     required this.borluulaltNUAT,
     required this.eBarimtShine,
+    this.nuatTulukhEsekh = false,
     this.isModalOpenTulbur = true,
     this.baraaNUATModalOpen = false,
     this.baraaUneOorchlokh = false,
@@ -19,6 +20,9 @@ class PosWebTaxContext {
 
   /// Web `salbar?.tokhirgoo?.eBarimtShine`.
   final bool eBarimtShine;
+
+  /// Web `salbar?.tokhirgoo?.nuatTulukhEsekh` (НӨАТ төлөгч эсэх).
+  final bool nuatTulukhEsekh;
 
   /// Web payment step: `isModalOpenTulbur === true`.
   final bool isModalOpenTulbur;
@@ -35,14 +39,23 @@ class PosWebTaxContext {
   PosWebTaxContext copyWith({
     bool? baraaNUATModalOpen,
     bool? baraaUneOorchlokh,
+    bool? nuatTulukhEsekh,
   }) =>
       PosWebTaxContext(
         borluulaltNUAT: borluulaltNUAT,
         eBarimtShine: eBarimtShine,
+        nuatTulukhEsekh: nuatTulukhEsekh ?? this.nuatTulukhEsekh,
         isModalOpenTulbur: isModalOpenTulbur,
         baraaNUATModalOpen: baraaNUATModalOpen ?? this.baraaNUATModalOpen,
         baraaUneOorchlokh: baraaUneOorchlokh ?? this.baraaUneOorchlokh,
       );
+
+  /// Web `tatvarSalgakhEsekh`:
+  /// `eBarimtShine && (nuatTulukhEsekh || borluulaltNUAT)`.
+  /// НӨАТ төлөгч биш (`nuatTulukhEsekh == false && borluulaltNUAT == false`)
+  /// үед үнээс НӨАТ болон НХАТ-ыг салгаж бодохгүй.
+  bool get tatvarSalgakhEsekh =>
+      eBarimtShine && (nuatTulukhEsekh || borluulaltNUAT);
 
   /// Вэб дээрх шиг унтраалга ХАРАГДАХ эсэх.
   bool get showNuatSwitch => eBarimtShine && borluulaltNUAT;
@@ -196,7 +209,7 @@ abstract final class PosPaymentCore {
 
     var tempNoatBodohEsekh = ctx.vatExcludedSale
         ? false
-        : (ctx.eBarimtShine ? noatBodohEsekh : false);
+        : (ctx.tatvarSalgakhEsekh ? noatBodohEsekh : false);
 
     double noatiinDun = 0;
     double nhatiinDun = 0;
@@ -207,7 +220,7 @@ abstract final class PosPaymentCore {
       nhatiinDun = _round2(negBaraaniiNoat / 5);
     } else if (tempNoatBodohEsekh && !nhatBodohEsekh) {
       noatiinDun = _round2(z / 1.1 / 10);
-    } else if (!tempNoatBodohEsekh && nhatBodohEsekh) {
+    } else if (ctx.tatvarSalgakhEsekh && !tempNoatBodohEsekh && nhatBodohEsekh) {
       nhatiinDun = _round2(z / 1.02 / 50);
     }
 

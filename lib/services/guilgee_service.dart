@@ -113,6 +113,7 @@ class GuilgeeService {
 
     /// When set, only sales recorded with this employee (`ajiltan.id` on guilgee).
     String? ajiltanId,
+    bool returnsOnly = false,
     int page = 1,
     int pageSize = 100,
   }) async {
@@ -120,7 +121,14 @@ class GuilgeeService {
       'baiguullagiinId': baiguullagiinId,
       'salbariinId': salbariinId,
       'tuluv': {r'$ne': 0},
-      'tsutsalsanOgnoo': {r'$exists': false},
+      if (returnsOnly) ...{
+        'tsutsalsanOgnoo': {r'$exists': true},
+        'butsaagdsanBaraanuud': {
+          r'$exists': true,
+          r'$not': {r'$size': 0},
+        },
+      } else
+        'tsutsalsanOgnoo': {r'$exists': false},
     };
     final aid = ajiltanId?.trim();
     if (aid != null && aid.isNotEmpty) {

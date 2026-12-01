@@ -2,6 +2,14 @@ import 'dart:convert';
 
 import 'api_service.dart';
 
+/// Document types backed by `/orlogoZarlagiinTuukh` (matches web `barimtiinJagsaalt`).
+enum OrlogoZarlagaDocType {
+  purchase,
+  purchaseReturn,
+  expense,
+  movement,
+}
+
 /// Purchase list parity: `pages/khyanalt/aguulakh/barimtiinJagsaalt/index.js` tab `hudaldanAvaltJagsaalt` → GET `/orlogoZarlagiinTuukh`.
 class HudaldanAvaltService {
   HudaldanAvaltService({ApiService? api}) : _api = api ?? posApiService;
@@ -17,24 +25,53 @@ class HudaldanAvaltService {
     int pageSize = 50,
     /// Web `barimtiinJagsaalt`: filter `orlogoZarlagiinTuukh` to one customer.
     String? khariltsagchiinId,
+    OrlogoZarlagaDocType docType = OrlogoZarlagaDocType.purchase,
   }) async {
+    final ognooFilter = <String, dynamic>{
+      '\$gte':
+          '${ognooFrom.year.toString().padLeft(4, '0')}-${ognooFrom.month.toString().padLeft(2, '0')}-${ognooFrom.day.toString().padLeft(2, '0')} 00:00:00',
+      '\$lte':
+          '${ognooTo.year.toString().padLeft(4, '0')}-${ognooTo.month.toString().padLeft(2, '0')}-${ognooTo.day.toString().padLeft(2, '0')} 23:59:59',
+    };
+
     final queryMap = <String, dynamic>{
       'baiguullagiinId': baiguullagiinId,
-      'salbariinId': salbariinId,
-      'zassanEsekh': {'\$ne': true},
-      'turul': {
-        '\$nin': ['act', 'busadZarlaga', 'OrlogoUldegdel'],
-      },
-      'ognoo': {
-        '\$gte':
-            '${ognooFrom.year.toString().padLeft(4, '0')}-${ognooFrom.month.toString().padLeft(2, '0')}-${ognooFrom.day.toString().padLeft(2, '0')} 00:00:00',
-        '\$lte':
-            '${ognooTo.year.toString().padLeft(4, '0')}-${ognooTo.month.toString().padLeft(2, '0')}-${ognooTo.day.toString().padLeft(2, '0')} 23:59:59',
-      },
+      'ognoo': ognooFilter,
     };
+
+    switch (docType) {
+      case OrlogoZarlagaDocType.purchase:
+        queryMap['salbariinId'] = salbariinId;
+        queryMap['zassanEsekh'] = {'\$ne': true};
+        queryMap['turul'] = {
+          '\$nin': ['act', 'busadZarlaga', 'OrlogoUldegdel'],
+        };
+        break;
+      case OrlogoZarlagaDocType.purchaseReturn:
+        queryMap['salbariinId'] = salbariinId;
+        queryMap['zassanEsekh'] = {'\$ne': true};
+        queryMap['turul'] = {
+          '\$nin': ['act', 'busadZarlaga', 'OrlogoUldegdel'],
+        };
+        queryMap['ursgaliinTurul'] = 'zarlaga';
+        queryMap['tsutsalsanOgnoo'] = {'\$exists': false};
+        break;
+      case OrlogoZarlagaDocType.expense:
+        queryMap['salbariinId'] = salbariinId;
+        queryMap['turul'] = {
+          '\$in': ['act', 'busadZarlaga'],
+        };
+        break;
+      case OrlogoZarlagaDocType.movement:
+        queryMap['turul'] = {
+          '\$in': ['khudulguun'],
+        };
+        break;
+    }
+
     if (khariltsagchiinId != null && khariltsagchiinId.trim().isNotEmpty) {
       queryMap['khariltsagchiinId'] = khariltsagchiinId.trim();
-    } else {
+    } else if (docType != OrlogoZarlagaDocType.movement) {
       queryMap['khariltsagchiinId'] = {'\$exists': true};
     }
 

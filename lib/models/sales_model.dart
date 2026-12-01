@@ -690,7 +690,7 @@ class SalesModel extends ChangeNotifier {
   double get tax {
     final ctx = _webTaxContext;
     if (ctx != null) {
-      if (!ctx.borluulaltNUAT) return 0.0;
+      if (!ctx.tatvarSalgakhEsekh) return 0.0;
       return PosPaymentCore.calculateCashierTotalsWeb(
         lineGrossAmounts:
             _currentSale.map((e) => e.total.toDouble()).toList(),

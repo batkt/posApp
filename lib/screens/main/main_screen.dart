@@ -8,6 +8,7 @@ import 'inventory_screen.dart';
 import 'toololt_screen.dart';
 import 'customers_screen.dart';
 import 'sales_history_screen.dart';
+import 'zarlaga_screen.dart';
 import 'income_overview_screen.dart';
 import 'purchase_list_screen.dart';
 import 'out_of_stock_baraa_screen.dart';
@@ -191,6 +192,18 @@ class _MainScreenState extends State<MainScreen> {
           selectedIcon: Icons.shopping_cart_rounded,
           label: 'menu_hudaldan_avalt',
           section: 'purchase_list',
+          index: 0,
+        ),
+      );
+    }
+    if (access.allowsZarlaga || access.allowsBaraaOrlogokh) {
+      push(
+        const ZarlagaScreen(showAppBar: false),
+        _MenuItem(
+          icon: Icons.output_outlined,
+          selectedIcon: Icons.output_rounded,
+          label: 'menu_zarlaga',
+          section: 'zarlaga',
           index: 0,
         ),
       );

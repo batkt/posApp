@@ -11,6 +11,7 @@ import '../screens/main/inventory_screen.dart';
 import '../screens/main/out_of_stock_baraa_screen.dart';
 import '../screens/main/purchase_list_screen.dart';
 import '../screens/main/sales_history_screen.dart';
+import '../screens/main/zarlaga_screen.dart';
 import '../screens/main/pos_settings_hub_screen.dart';
 import '../screens/main/tailan_screen.dart';
 import '../screens/main/toololt_screen.dart';
@@ -139,6 +140,17 @@ class KioskDrawer extends StatelessWidget {
             const PurchaseListScreen(showAppBar: false),
             mobileStaffShell: drawerShell,
             titleKey: 'menu_hudaldan_avalt',
+          ),
+        ),
+      if (access.allowsZarlaga || access.allowsBaraaOrlogokh)
+        _KioskMenuAction(
+          icon: Icons.output_outlined,
+          labelKey: 'menu_zarlaga',
+          onTap: (ctx) => kioskDrawerLeavePosForPage(
+            ctx,
+            const ZarlagaScreen(showAppBar: false),
+            mobileStaffShell: drawerShell,
+            titleKey: 'menu_zarlaga',
           ),
         ),
       if (access.allowsBarimtiinJagsaalt)

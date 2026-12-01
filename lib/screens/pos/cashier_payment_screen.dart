@@ -8,6 +8,7 @@ import '../../data/payment_display_config.dart';
 import '../../models/auth_model.dart';
 import '../../models/cart_model.dart';
 import '../../models/customer_model.dart';
+import '../main/customers_screen.dart';
 import '../../models/sales_model.dart';
 import '../../payment/pos_payment_core.dart';
 import '../../services/khariltsagch_service.dart';
@@ -1819,17 +1820,32 @@ class _ZeelCustomerPickerSheetState extends State<_ZeelCustomerPickerSheet> {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: TextField(
-                controller: _search,
-                decoration: InputDecoration(
-                  labelText: 'Хайх',
-                  hintText: 'Нэр, утас, имэйл, регистр…',
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _search,
+                      decoration: InputDecoration(
+                        labelText: 'Хайх',
+                        hintText: 'Нэр, утас, имэйл, регистр…',
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      onChanged: (_) => _scheduleLoad(),
+                    ),
                   ),
-                ),
-                onChanged: (_) => _scheduleLoad(),
+                  const SizedBox(width: 8),
+                  FilledButton.tonalIcon(
+                    onPressed: () async {
+                      final ok = await showCustomerRegisterSheet(context);
+                      if (ok == true && mounted) _load();
+                    },
+                    icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
+                    label: const Text('Нэмэх'),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 8),
@@ -2075,17 +2091,32 @@ class _KhariltsagchPromoSheetState extends State<_KhariltsagchPromoSheet> {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: TextField(
-                controller: _search,
-                decoration: InputDecoration(
-                  labelText: 'Хайх',
-                  hintText: 'Нэр, утас, имэйл, регистр…',
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _search,
+                      decoration: InputDecoration(
+                        labelText: 'Хайх',
+                        hintText: 'Нэр, утас, имэйл, регистр…',
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      onChanged: (_) => _scheduleLoad(),
+                    ),
                   ),
-                ),
-                onChanged: (_) => _scheduleLoad(),
+                  const SizedBox(width: 8),
+                  FilledButton.tonalIcon(
+                    onPressed: () async {
+                      final ok = await showCustomerRegisterSheet(context);
+                      if (ok == true && mounted) _load();
+                    },
+                    icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
+                    label: const Text('Нэмэх'),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 8),

@@ -12,6 +12,7 @@ class StaffScreenAccess {
     required this.allowsAnyAguulakhRoute,
     required this.allowsBaraaMatrial,
     required this.allowsBaraaOrlogokh,
+    required this.allowsZarlaga,
     required this.allowsToollogo,
     required this.allowsBarimtiinJagsaalt,
     required this.allowsKhariltsagch,
@@ -39,6 +40,7 @@ class StaffScreenAccess {
 
   /// `/khyanalt/aguulakh/baraaOrlogokh` — inventory / «Бараа материал».
   final bool allowsBaraaOrlogokh;
+  final bool allowsZarlaga;
 
   /// `/khyanalt/aguulakh/toollogo` — тооллого.
   final bool allowsToollogo;
@@ -141,6 +143,7 @@ class StaffScreenAccess {
         full || paths.any((p) => p.contains('/aguulakh/'));
     final baraaMatrial = full || match('baraaMatrial');
     final baraaOrlogokh = full || match('baraaOrlogokh');
+    final zarlaga = full || match('zarlaga');
     final toollogo = full || match('toollogo');
     final barimtiinJagsaalt = full || match('barimtiinJagsaalt');
     final khariltsagch = full || match('khariltsagch');
@@ -162,6 +165,7 @@ class StaffScreenAccess {
       allowsAnyAguulakhRoute: anyAguulakh,
       allowsBaraaMatrial: baraaMatrial,
       allowsBaraaOrlogokh: baraaOrlogokh,
+      allowsZarlaga: zarlaga,
       allowsToollogo: toollogo,
       allowsBarimtiinJagsaalt: barimtiinJagsaalt,
       allowsKhariltsagch: khariltsagch,
@@ -181,6 +185,7 @@ class StaffScreenAccess {
     allowsAnyAguulakhRoute: false,
     allowsBaraaMatrial: false,
     allowsBaraaOrlogokh: false,
+    allowsZarlaga: false,
     allowsToollogo: false,
     allowsBarimtiinJagsaalt: false,
     allowsKhariltsagch: false,
