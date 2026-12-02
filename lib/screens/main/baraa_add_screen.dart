@@ -67,7 +67,7 @@ class _BaraaAddScreenState extends State<BaraaAddScreen> {
 
   bool _idevkhteiEsekh = true;
   bool _noatBodohEsekh = true;
-  bool _nhatBodohEsekh = true;
+  bool _nhatBodohEsekh = false;
   bool _shirkheglekhEsekh = false;
   bool _buuniiUneEsekh = false;
   final List<_BuuniiTierCtrls> _buuniiTiers = [];

@@ -17,7 +17,6 @@ import 'screens/main/branch_select_screen.dart';
 import 'theme/app_theme.dart';
 import 'services/version_service.dart';
 import 'services/api_service.dart';
-import 'services/inactivity_monitor.dart';
 import 'utils/app_snackbar.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'services/network_usage_service.dart';
@@ -76,45 +75,10 @@ class _POSAppState extends State<POSApp> {
   /// хамгаална.
   bool _handlingSessionExpiry = false;
 
-  /// 15 минут идэвхгүй байвал сешнийг автоматаар хаана.
-  late final InactivityMonitor _inactivity =
-      InactivityMonitor(onTimeout: _handleInactivityTimeout);
-
   @override
   void initState() {
     super.initState();
     ApiService.onSessionExpired = _handleSessionExpired;
-    widget.authModel.addListener(_syncInactivityMonitor);
-    _syncInactivityMonitor();
-  }
-
-  /// Зөвхөн НЭВТЭРСЭН үед тоолно — нэвтрэх дэлгэц дээр хүлээж байгаа хүнийг
-  /// "гаргах" зүйл байхгүй.
-  ///
-  /// Хугацааг backend тогтооно (`idevkhguiGarakhMinut`); 0 бол огт гаргахгүй.
-  void _syncInactivityMonitor() {
-    final minut = widget.authModel.idevkhguiGarakhMinut;
-    final loggedIn = widget.authModel.isLoggedIn && minut > 0;
-    if (minut > 0) _inactivity.setTimeout(Duration(minutes: minut));
-    if (loggedIn && !_inactivity.isRunning) {
-      _inactivity.start();
-    } else if (!loggedIn && _inactivity.isRunning) {
-      _inactivity.stop();
-    }
-  }
-
-  Future<void> _handleInactivityTimeout() async {
-    if (!widget.authModel.isLoggedIn) return;
-    await widget.authModel.logout();
-    POSApp.navigatorKey.currentState?.popUntil((route) => route.isFirst);
-    final ctx = POSApp.navigatorKey.currentContext;
-    if (ctx != null && ctx.mounted) {
-      showAppSnackBar(
-        ctx,
-        'Удаан хугацаанд үйлдэл хийгээгүй тул системээс гарлаа.',
-        variant: AppSnackVariant.warning,
-      );
-    }
   }
 
   @override
@@ -122,8 +86,6 @@ class _POSAppState extends State<POSApp> {
     if (ApiService.onSessionExpired == _handleSessionExpired) {
       ApiService.onSessionExpired = null;
     }
-    widget.authModel.removeListener(_syncInactivityMonitor);
-    _inactivity.dispose();
     super.dispose();
   }
 
@@ -272,15 +234,7 @@ class _POSAppState extends State<POSApp> {
                     maxScaleFactor: 1.15,
                   ),
                 ),
-                // Дурын хүрэлт/гүйлгэлт/товчлуур нь идэвхгүй байдлын тоолуурыг
-                // тэглэнэ. `Listener` нь HitTest-ээс ӨМНӨ дуудагддаг тул доорх
-                // товчнуудын ажиллагаанд огт саад болохгүй.
-                child: Listener(
-                  behavior: HitTestBehavior.translucent,
-                  onPointerDown: (_) => _inactivity.registerActivity(),
-                  onPointerSignal: (_) => _inactivity.registerActivity(),
-                  child: child ?? const SizedBox.shrink(),
-                ),
+                child: child ?? const SizedBox.shrink(),
               );
             },
           );
