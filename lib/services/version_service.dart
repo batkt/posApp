@@ -61,7 +61,10 @@ class VersionService {
 
       if (latestVersion.isNotEmpty && _isVersionHigher(latestVersion, currentVersion)) {
         print("VersionService: update available!");
-        return latest;
+        return {
+          ...latest,
+          'currentVersion': currentVersion,
+        };
       }
       return null;
     } catch (e) {
