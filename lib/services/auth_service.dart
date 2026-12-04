@@ -105,25 +105,23 @@ class AuthService {
 
     final isAdmin = userData['AdminEsekh'] == true || userData['adminEsekh'] == true;
 
-    if (orgRows.isNotEmpty && (isAdmin || fromEmployee.isEmpty || fromEmployee.any((b) => b.label == b.id))) {
-      final fromOrg = BranchOption.parseList(orgRows);
-      if (fromOrg.isNotEmpty) {
-        return fromOrg;
+    if (isAdmin) {
+      if (orgRows.isNotEmpty) {
+        final fromOrg = BranchOption.parseList(orgRows);
+        if (fromOrg.isNotEmpty) return fromOrg;
       }
+      return fromEmployee.isNotEmpty ? List<BranchOption>.from(fromEmployee) : null;
     }
 
-    if (fromEmployee.isNotEmpty) {
-      return List<BranchOption>.from(fromEmployee);
-    }
-
+    // Non-admin staff: strictly restrict to branches in `userData['salbaruud']`.
+    if (fromEmployee.isEmpty) return const <BranchOption>[];
     if (orgRows.isNotEmpty) {
       final fromOrg = BranchOption.parseList(orgRows);
-      if (fromOrg.isNotEmpty) {
-        return fromOrg;
-      }
+      final allowedIds = fromEmployee.map((b) => b.id).toSet();
+      final filtered = fromOrg.where((b) => allowedIds.contains(b.id)).toList();
+      if (filtered.isNotEmpty) return filtered;
     }
-
-    return null;
+    return List<BranchOption>.from(fromEmployee);
   }
 
   /// Terminal (kiosk) hardware vs. a plain phone — gates auto-login session

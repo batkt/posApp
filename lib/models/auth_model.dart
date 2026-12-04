@@ -169,21 +169,37 @@ class AuthModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Branches available for switching (login options, employee salbaruud, or org branches).
+  /// Branches available for switching.
+  /// Admins (`hasFullAccess`) see all org branches; non-admin staff are
+  /// restricted to the branches granted in `ajiltan['salbaruud']`.
   List<BranchOption> get branchSwitchOptions {
+    if (_staffAccess.hasFullAccess) {
+      if (_allBranchOptions != null && _allBranchOptions!.isNotEmpty) {
+        return _allBranchOptions!;
+      }
+      if (_pendingBranchOptions != null && _pendingBranchOptions!.isNotEmpty) {
+        return _pendingBranchOptions!;
+      }
+      return BranchOption.parseList(_posSession?.ajiltan['salbaruud']);
+    }
+
+    final empSalbaruud = BranchOption.parseList(_posSession?.ajiltan['salbaruud']);
+    if (empSalbaruud.isEmpty) return const [];
+    final allowedIds = empSalbaruud.map((b) => b.id).toSet();
+
     if (_allBranchOptions != null && _allBranchOptions!.isNotEmpty) {
-      return _allBranchOptions!;
+      final filtered = _allBranchOptions!.where((b) => allowedIds.contains(b.id)).toList();
+      if (filtered.isNotEmpty) return filtered;
     }
     if (_pendingBranchOptions != null && _pendingBranchOptions!.isNotEmpty) {
-      return _pendingBranchOptions!;
+      final filtered = _pendingBranchOptions!.where((b) => allowedIds.contains(b.id)).toList();
+      if (filtered.isNotEmpty) return filtered;
     }
-    return BranchOption.parseList(_posSession?.ajiltan['salbaruud']);
+    return empSalbaruud;
   }
 
   bool get canSwitchBranch =>
-      branchSwitchOptions.length > 1 ||
-      (_currentUser != null && _currentUser!.role == UserRole.admin) ||
-      _staffAccess.allowsDashboard;
+      branchSwitchOptions.length > 1 || _staffAccess.hasFullAccess;
 
   /// Нэрийг нь татах хүсэлт давхардуулахгүй байх түгжээ.
   bool _branchOptionsLoading = false;
