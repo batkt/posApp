@@ -884,6 +884,14 @@ class _CombinedBaraaBonusKhaaltPanelState
     super.dispose();
   }
 
+  bool get _canEditBaraaUne {
+    final a = context.read<AuthModel>().posSession?.ajiltan;
+    if (a == null) return false;
+    if (a['AdminEsekh'] == true || a['adminEsekh'] == true) return true;
+    final tok = a['tsonkhniiTokhirgoo'];
+    return tok is Map && tok['uniiOorchlogch'] == true;
+  }
+
   Map<String, dynamic>? _salbar() {
     final list = widget.baiguullaga?['salbaruud'];
     if (list is! List) return null;
@@ -947,7 +955,7 @@ class _CombinedBaraaBonusKhaaltPanelState
     var ok = true;
 
     final idx = _salbarIndex();
-    if (idx >= 0) {
+    if (idx >= 0 && _canEditBaraaUne) {
       ok = await posSettingsService.tokhirgooSalbarOruulya(
             branchIndex: idx,
             tokhirgooPayload: {
@@ -983,7 +991,7 @@ class _CombinedBaraaBonusKhaaltPanelState
       // «үнэ өөрчлөх»-ийг шууд тусгана (апп дахин нээх шаардлагагүй).
       final sales = context.read<SalesModel>();
       final ctx = sales.webTaxContext;
-      if (ctx != null) {
+      if (ctx != null && _canEditBaraaUne) {
         sales.setWebTaxContext(ctx.copyWith(baraaUneOorchlokh: _baraaUne));
       }
       await widget.onSaved();
@@ -1002,19 +1010,21 @@ class _CombinedBaraaBonusKhaaltPanelState
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
       children: [
-        Text(
-          l10n.tr('pos_settings_baraa_head'),
-          style: tt.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-        ),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(l10n.tr('pos_settings_baraa_une')),
-          subtitle: const Text(
-              'Асаавал кассын сагсны мөр бүр дээр «Үнэ өөрчлөх» товч гарна'),
-          value: _baraaUne,
-          onChanged: (v) => setState(() => _baraaUne = v),
-        ),
-        const Divider(height: 28),
+        if (_canEditBaraaUne) ...[
+          Text(
+            l10n.tr('pos_settings_baraa_head'),
+            style: tt.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.tr('pos_settings_baraa_une')),
+            subtitle: const Text(
+                'Асаавал кассын сагсны мөр бүр дээр «Үнэ өөрчлөх» товч гарна'),
+            value: _baraaUne,
+            onChanged: (v) => setState(() => _baraaUne = v),
+          ),
+          const Divider(height: 28),
+        ],
         Text(
           l10n.tr('pos_settings_bonus_head'),
           style: tt.titleMedium?.copyWith(fontWeight: FontWeight.bold),

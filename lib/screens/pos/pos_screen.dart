@@ -2010,6 +2010,12 @@ class _POSScreenState extends State<POSScreen> {
     required bool sheetStyle,
   }) {
     final sales = context.read<SalesModel>();
+    final ajiltan = context.read<AuthModel>().posSession?.ajiltan;
+    final tok = ajiltan?['tsonkhniiTokhirgoo'];
+    final hasPricePerm = ajiltan != null &&
+        (ajiltan['AdminEsekh'] == true ||
+            ajiltan['adminEsekh'] == true ||
+            (tok is Map && tok['uniiOorchlogch'] == true));
     return _SaleItemTile(
       sheetMode: sheetStyle,
       item: item,
@@ -2022,6 +2028,7 @@ class _POSScreenState extends State<POSScreen> {
       onBulkTap: () => _showBulkPricingSheet(context, item),
       onPromoTap: () => _showPromotionSheet(context, item),
       onPriceTap: sales.webTaxContext?.baraaUneOorchlokh == true &&
+              hasPricePerm &&
               !item.isGiftLine
           ? () => _showUneOorchlokhDialog(context, item)
           : null,
